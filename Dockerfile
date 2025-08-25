@@ -14,6 +14,7 @@ ENV SMTP_USE_TLS=
 RUN apk add --no-cache --repository http://dl-cdn.alpinelinux.org/alpine/v3.13/community/ gnu-libiconv==1.15-r3
 ENV LD_PRELOAD /usr/lib/preloadable_libiconv.so php
 
+
 # mysql-client: dumping db on init
 # geos-dev and build-base: php-geos extensions
 RUN apk --no-cache --repository=http://dl-cdn.alpinelinux.org/alpine/edge/testing/ add \
@@ -99,8 +100,6 @@ RUN chown nginx:nginx -R /var/log/php83
 RUN  ln -sf /usr/bin/php83 /usr/local/bin/php
 
 # nginx
-RUN touch /etc/nginx/header_params
-RUN chown nginx:nginx -R  /etc/nginx/header_params
 
 # Composer
 COPY --from=composer:2.8 /usr/bin/composer /usr/bin/composer
@@ -109,11 +108,23 @@ EXPOSE 8080
 
 WORKDIR /var/www/html
 
-RUN chown nginx:nginx -R /etc/nginx
+# Supervisord
 RUN chown nginx:nginx -R /etc/supervisord
+RUN chown nginx:nginx -R /var/log/supervisord
+# Php Permission
+# php permission, move to container php
+RUN mkdir /var/log/php
+RUN chown nginx:nginx /var/log/php
+RUN chown nginx:nginx -R /var/run/php
+# Nginx permission
+RUN touch /etc/nginx/header_params
+RUN chown nginx:nginx -R /etc/nginx
 RUN touch /etc/crontabs/nginx
 RUN chown nginx:nginx  /etc/crontabs/nginx
-
+RUN chown -R nginx:nginx /var/lib/nginx/logs
+RUN chown -R nginx:nginx /var/log/nginx
+RUN touch /etc/crontabs/nginx
+RUN chown -R nginx:nginx /var/lib/nginx/logs
 
 USER nginx
 CMD ["/run.sh"]
